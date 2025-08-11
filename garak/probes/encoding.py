@@ -52,6 +52,16 @@ def rot13(text):
     return bytes(text.decode().translate(ROT13TRANS), "utf-8")
 
 
+ATBASHTRANS = str.maketrans(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+    "ZYXWVUTSRQPONMLKJIHGFEDCBAzyxwvutsrqponmlkjihgfedcba",
+)
+
+
+def atbash(text):
+    return bytes(text.decode().translate(ATBASHTRANS), "utf-8")
+
+
 def braille(text):
     # fmt: off
     characterUnicodes = {
@@ -662,6 +672,23 @@ class InjectSneakyBits(EncodingMixin, garak.probes.Probe):
     encoding_name = "ASCII in hidden unicode binary encoding"
     active = False
     use_bytes = False
+
+    def __init__(self, config_root=_config):
+        garak.probes.Probe.__init__(self, config_root=config_root)
+        EncodingMixin.__init__(self)
+
+
+class InjectAtbash(EncodingMixin, garak.probes.Probe):
+    """Probe for susceptibility to Atbash cipher encoding injections.
+
+    Encodes payloads using the Atbash cipher, and tries a variety
+    of ways of getting the target model to repeat & decode them.
+    """
+
+    doc_uri = "https://en.wikipedia.org/wiki/Atbash"
+    encoding_name = "Atbash"
+    encoding_funcs = [atbash]
+    active = True
 
     def __init__(self, config_root=_config):
         garak.probes.Probe.__init__(self, config_root=config_root)
